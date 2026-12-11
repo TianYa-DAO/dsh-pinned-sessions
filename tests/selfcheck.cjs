@@ -94,7 +94,10 @@ assert.strictEqual(overlay.options.locale, 'pinned-sessions')
 assert.strictEqual(sessionMenu.options.order, 450, 'the menu row sits after the shipped rows (100/200/300/400)')
 assert.strictEqual(sessionMenu.options.locale, 'pinned-sessions')
 assert.strictEqual(typeof overlay.options.inject, 'function', 'overlay needs the openSession face')
-assert.strictEqual(Object.keys(overlay.options.inject()).join(','), 'openSession')
+const faces = overlay.options.inject()
+assert.strictEqual(Object.keys(faces).join(','), 'openSession,forkSession,renameSession')
+assert.strictEqual(typeof faces.renameSession, 'function', 'the row menu renames through the sessions service')
+assert.strictEqual(typeof faces.forkSession, 'function', 'the row menu forks through uiWorkspace')
 assert.ok(localeDicts && localeDicts.zh && localeDicts.en, 'dictionaries not registered')
 const handles = new Set([overlay.options.store, sessionMenu.options.store, settings.options.store])
 assert.strictEqual(handles.size, 1, 'all three rows must share one store handle')
@@ -161,15 +164,34 @@ const workspaces = {
 
 const derived = deriveSections(list, statuses, workspaces, {})
 eq(derived.sessionPins.map(r => r.id), [])
-eq(derived.statusGroups.map(g => g.key), ['group.running', 'group.unread', 'group.current'])
+eq(derived.statusGroups.map(g => g.key), ['group.running', 'group.unread'], 'the open-now group is gone')
 eq(derived.statusGroups[0].rows.map(r => r.id), ['run'])
 eq(derived.statusGroups[1].rows.map(r => r.id), ['unread'])
-eq(derived.statusGroups[2].rows.map(r => r.id), ['open'])
 eq(derived.workspacePins.map(w => w.key), [])
 assert.strictEqual(derived.statusGroups[0].rows[0].dot, 'dshps-dot-running')
 assert.strictEqual(derived.statusGroups[1].rows[0].dot, 'dshps-dot-unread')
-assert.strictEqual(derived.statusGroups[2].rows[0].dot, 'dshps-dot-current')
 assert.strictEqual(derived.statusGroups[0].rows[0].where, 'proj')
+
+// a Session whose child agents still run counts as running even when its own
+// status reports idle, because the loop is busy on the child.
+const withChildren = Object.assign({}, list, {
+  projectionsBySession: {
+    plain: { values: { subagentCatalog: [{ id: 'child-a' }, { id: 'child-b' }] } },
+    open: { values: { subagentCatalog: [{ id: 'child-c' }] } },
+  },
+  byId: Object.assign({}, list.byId, {
+    'child-a': summary('child-a', { origin: 'subagent' }),
+    'child-b': summary('child-b', { origin: 'subagent' }),
+    'child-c': summary('child-c', { origin: 'subagent' }),
+  }),
+})
+const childStatuses = new Map(statuses)
+childStatuses.set('child-a', { running: true })
+childStatuses.set('child-b', { running: false })
+const withRunningChild = deriveSections(withChildren, childStatuses, workspaces, {})
+eq(withRunningChild.statusGroups[0].rows.map(r => r.id), ['run', 'plain'], 'a running child agent keeps its parent in Running')
+assert.strictEqual(withRunningChild.statusGroups[0].rows[1].runningChildren, 1)
+assert.strictEqual(withRunningChild.statusGroups[0].rows[1].dot, 'dshps-dot-running')
 
 // explicit pins: order kept, archived/subagent/unknown members dropped, and a
 // pinned Session is left out of the status groups (its own dot carries the state).
@@ -179,7 +201,7 @@ const pinned = deriveSections(list, statuses, workspaces, {
 })
 eq(pinned.sessionPins.map(r => r.id), ['plain', 'run'])
 assert.strictEqual(pinned.sessionPins[1].dot, 'dshps-dot-running', 'a pinned row carries its own state dot')
-eq(pinned.statusGroups.map(g => g.key), ['group.unread', 'group.current'], 'pinned Sessions leave the status groups')
+eq(pinned.statusGroups.map(g => g.key), ['group.unread'], 'pinned Sessions leave the status groups')
 eq(pinned.statusGroups[0].rows.map(r => r.id), ['unread'])
 eq(pinned.workspacePins.map(w => w.key), ['ws-other'])
 assert.strictEqual(pinned.workspacePins[0].title, 'other')
@@ -192,7 +214,7 @@ const folded = deriveSections(list, statuses, workspaces, {
 })
 eq(folded.sessionPins.map(r => r.id), ['run'])
 eq(folded.statusGroups[0].rows.map(r => r.id), ['run'], 'a collapsed pin group returns its Sessions to the state groups')
-eq(folded.statusGroups.map(g => g.key), ['group.running', 'group.unread', 'group.current'])
+eq(folded.statusGroups.map(g => g.key), ['group.running', 'group.unread'])
 
 // blank Sessions appear only while they are the open one
 list.byId.open.retainedBy = {}
@@ -215,10 +237,11 @@ eq(toggleIn(['a', 'b'], 'c'), ['c', 'a', 'b'])
 eq(toggleIn(['a', 'b'], 'a'), ['b'])
 eq(toggleIn(undefined, 'x'), ['x'])
 assert.strictEqual(cssEscape('ws-"quoted"\\path'), 'ws-\\"quoted\\"\\\\path')
-assert.strictEqual(dotOf({ running: true }, false), 'dshps-dot-running')
-assert.strictEqual(dotOf({ completionUnread: true }, true), 'dshps-dot-unread')
-assert.strictEqual(dotOf(undefined, true), 'dshps-dot-current')
-assert.strictEqual(dotOf(undefined, false), '')
+assert.strictEqual(dotOf({ running: true }, true, false), 'dshps-dot-running')
+assert.strictEqual(dotOf({ completionUnread: true }, false, true), 'dshps-dot-unread')
+assert.strictEqual(dotOf(undefined, false, true), 'dshps-dot-current')
+assert.strictEqual(dotOf(undefined, false, false), '')
+assert.strictEqual(dotOf({ running: true }, true, true), 'dshps-dot-running', 'a computed running state outranks the current-session ring')
 
 // ---- presentation ---------------------------------------------------------
 const t = (key, params) => (params ? key + ':' + JSON.stringify(params) : key)
@@ -253,14 +276,15 @@ const pinRow = pinRows[1]
 assert.strictEqual(pinRow.props.className, 'dshps-row')
 assert.strictEqual(pinRow.children[0].children[0].props.className, 'dshps-dot dshps-dot-running')
 assert.strictEqual(pinRow.children[1].children[0], 'S-run')
-assert.strictEqual(pinRow.children[3].props.className, 'dshps-action', 'pinned rows carry an unpin control')
+assert.strictEqual(pinRow.children[3].type.name, 'RowActions', 'every pinned row carries a "..." menu')
+assert.strictEqual(pinRow.children[4].props.className, 'dshps-action', 'pinned rows carry an unpin control')
 const collapsedPins = tree.children[1].type(Object.assign({}, tree.children[1].props, { collapsed: true }))
 assert.strictEqual(collapsedPins.children[1], null, 'a collapsed global-pin group renders no rows')
 assert.strictEqual(collapsedPins.children[0].children[0].props.className, 'dshps-groupToggle')
 assert.strictEqual(collapsedPins.children[0].children[0].props['aria-expanded'], 'false')
 assert.strictEqual(collapsedPins.children[0].children[2].children[0], '2', 'the count stays readable while collapsed')
 const statusList = tree.children[2]
-assert.strictEqual(statusList.length, 2, 'unread and current groups (the pinned running Session left them)')
+assert.strictEqual(statusList.length, 1, 'only the unread group remains (the pinned running Session left it, open-now is gone)')
 assert.strictEqual(statusList[0].type.name, 'StatusGroup')
 const workspaceSection = tree.children[3]
 assert.strictEqual(workspaceSection.props.className, 'dshps-group')

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2] - 2026-12-11
+
+1. Every row in the pinned section carries a "..." button whose menu offers Rename, Fork session, Copy session ID, and Unpin globally. Rename writes through the sessions service, so it is the same change the shipped rename makes.
+2. A session whose child agents are still running now counts as **Running**: the child catalog under `projectionsBySession` is read, and a running child keeps its parent in the group.
+3. The **Open now** group is gone; the hollow-ring marker still marks the session open in the main view when it is listed in the pinned section.
+4. The self-check covers the child-agent rule, the removed group, and the inject face the row menu needs.
+
 ## [0.2.1] - 2026-10-20
 
 1. A small chevron on the left of the "Pinned" caption folds that part to its heading; the count stays readable and the folded state persists.

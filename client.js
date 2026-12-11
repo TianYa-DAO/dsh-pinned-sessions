@@ -110,6 +110,23 @@
           ".dshps-action{width:20px;height:20px;flex:none;margin-left:4px;padding:0;border:0;border-radius:var(--dsw-radius-sm,4px);background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;font-size:12px;line-height:20px;opacity:0}",
           ".dshps-row:hover .dshps-action,.dshps-wsHeader:hover .dshps-action,.dshps-action:focus-visible{opacity:1}",
           ".dshps-action:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}",
+          ".dshps-menuButton{opacity:.55;font-size:14px;letter-spacing:1px}",
+          ".dshps-row:hover .dshps-menuButton{opacity:1}",
+          ".dshps-menu{position:fixed;z-index:80;min-width:184px;padding:4px;border-radius:var(--dsw-radius-lg,12px);border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-elevated,#232327);box-shadow:0 10px 32px rgba(0,0,0,.36);display:flex;flex-direction:column}",
+          ".dshps-menuItem{box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:var(--dsw-radius-md,8px);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;line-height:32px;text-align:left;cursor:pointer}",
+          ".dshps-menuItem:hover{background:var(--dsw-alias-interactive-bg-hover)}",
+          ".dshps-menuItemSep{margin-top:5px;border-top:.5px solid var(--dsw-alias-border-l2);border-top-left-radius:0;border-top-right-radius:0;padding-top:5px;height:37px;line-height:32px}",
+          ".dshps-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;padding:24px}",
+          ".dshps-dialog{box-sizing:border-box;width:min(420px,100%);border-radius:var(--dsw-radius-lg,12px);border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-primary,#1b1b1f);padding:16px;display:flex;flex-direction:column;gap:12px}",
+          ".dshps-dialogTitle{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary)}",
+          ".dshps-dialogInput{box-sizing:border-box;width:100%;height:36px;padding:0 10px;border-radius:var(--dsw-radius-md,8px);border:.5px solid var(--dsw-alias-border-l4);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;outline:none}",
+          ".dshps-dialogInput:focus{border-color:var(--dsw-alias-state-business-primary)}",
+          ".dshps-dialogError{font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary)}",
+          ".dshps-dialogActions{display:flex;justify-content:flex-end;gap:8px}",
+          ".dshps-dialogButton{height:32px;padding:0 14px;border:.5px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md,8px);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;cursor:pointer}",
+          ".dshps-dialogButton:disabled{opacity:.5;cursor:default}",
+          ".dshps-dialogPrimary{background:var(--dsw-alias-state-business-primary,#4d6bfe);border-color:transparent;color:#fff}",
+          ".dshps-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:70;padding:8px 14px;border-radius:var(--dsw-radius-md,8px);background:var(--dsw-alias-bg-elevated,rgba(30,30,34,.96));color:var(--dsw-alias-label-primary);font-size:13px;line-height:18px;box-shadow:0 6px 24px rgba(0,0,0,.28);pointer-events:none}",
           ".dshps-wsGroup{padding-top:2px}",
           ".dshps-wsHeader{box-sizing:border-box;width:100%;height:32px;padding:0 8px;border:0;background:transparent;border-radius:var(--dsw-radius-md,8px);color:var(--dsw-alias-label-primary);font-family:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;user-select:none;display:flex;align-items:center;gap:0}",
           ".dshps-wsHeader:hover{background:var(--dsw-alias-interactive-bg-hover)}",
@@ -133,7 +150,6 @@
           "group.sessionPins": "全局置顶",
           "group.running": "进行中",
           "group.unread": "待查看",
-          "group.current": "当前打开",
           "group.workspacePins": "置顶工作区",
           "session.blank": "新会话",
           "row.open": "打开会话 {name}",
@@ -141,9 +157,18 @@
           "workspace.collapse": "折叠 {name}",
           "group.expand": "展开 {name}",
           "group.collapse": "折叠 {name}",
+          "menu.more": "更多操作",
+          "menu.rename": "重命名",
+          "menu.fork": "分叉会话",
+          "menu.copyId": "复制 Session ID",
           "menu.pinGlobal": "全局置顶",
           "menu.unpinGlobal": "取消全局置顶",
           "action.unpin": "取消全局置顶",
+          "rename.title": "重命名会话",
+          "rename.save": "保存",
+          "rename.cancel": "取消",
+          "toast.copied": "Session ID 已复制",
+          "toast.copyFailed": "复制失败，请重试",
           "settings.title": "置顶会话区",
           "settings.description": "在侧栏工作区列表顶部固定「运行中 / 跑完未点开 / 当前打开」的会话，以及从「...」菜单里全局置顶的会话与工作区。仅在按工作区分组时显示。",
         };
@@ -152,7 +177,6 @@
           "group.sessionPins": "Pinned",
           "group.running": "Running",
           "group.unread": "Unread",
-          "group.current": "Open now",
           "group.workspacePins": "Pinned workspaces",
           "session.blank": "New session",
           "row.open": "Open session {name}",
@@ -160,9 +184,18 @@
           "workspace.collapse": "Collapse {name}",
           "group.expand": "Expand {name}",
           "group.collapse": "Collapse {name}",
+          "menu.more": "More actions",
+          "menu.rename": "Rename",
+          "menu.fork": "Fork session",
+          "menu.copyId": "Copy session ID",
           "menu.pinGlobal": "Pin globally",
           "menu.unpinGlobal": "Unpin globally",
           "action.unpin": "Unpin globally",
+          "rename.title": "Rename session",
+          "rename.save": "Save",
+          "rename.cancel": "Cancel",
+          "toast.copied": "Session ID copied",
+          "toast.copyFailed": "Copy failed. Try again.",
           "settings.title": "Pinned sessions",
           "settings.description": "Keeps running, finished-but-unopened and currently open sessions at the top of the sidebar workspace list, together with the sessions and workspaces pinned from their \"...\" menu. Shown only while sessions are grouped by workspace.",
         };
@@ -208,8 +241,8 @@
         }
 
         /** The dot a row shows for its own state. */
-        function dotOf(status, isCurrent) {
-          if (status && status.running === true) return "dshps-dot-running";
+        function dotOf(status, running, isCurrent) {
+          if (running === true) return "dshps-dot-running";
           if (status && status.completionUnread === true) return "dshps-dot-unread";
           if (isCurrent) return "dshps-dot-current";
           return "";
@@ -248,6 +281,24 @@
               break;
             }
           }
+          var runningChildrenOf = (id) => {
+            var projection = list.projectionsBySession === undefined ? undefined : list.projectionsBySession[id];
+            var values = projection === undefined || projection === null ? undefined : projection.values;
+            var catalog = values === undefined || values === null ? undefined : values.subagentCatalog;
+            if (!Array.isArray(catalog)) return 0;
+            var count = 0;
+            for (var x = 0; x < catalog.length; x++) {
+              var child = catalog[x];
+              if (child === null || typeof child !== "object" || typeof child.id !== "string") continue;
+              var childStatus = statuses && typeof statuses.get === "function" ? statuses.get(child.id) : undefined;
+              var childSummary = list.byId[child.id];
+              var childRunning = childStatus && typeof childStatus.running === "boolean"
+                ? childStatus.running
+                : childSummary && childSummary.running === true;
+              if (childRunning === true) count++;
+            }
+            return count;
+          };
           /** One renderable row, or null when the Session must not be listed here. */
           var rowOf = (id) => {
             var session = list.byId[id];
@@ -255,13 +306,18 @@
             // Only the open provisional Session is a row; other blank placeholders are not.
             if (session.blank === true && id !== currentId) return null;
             var status = statuses && typeof statuses.get === "function" ? statuses.get(id) : undefined;
+            var running = status && typeof status.running === "boolean" ? status.running : session.running === true;
+            var runningChildren = runningChildrenOf(id);
+            if (runningChildren > 0) running = true;
             return {
               id: id,
               title: typeof session.displayTitle === "string" ? session.displayTitle : "",
               blank: session.blank === true,
               updatedAt: typeof session.updatedAt === "number" ? session.updatedAt : 0,
               where: whereBySession[id] || baseName(session.cwd),
-              dot: dotOf(status, id === currentId),
+              running: running,
+              runningChildren: runningChildren,
+              dot: dotOf(status, running, id === currentId),
             };
           };
 
@@ -280,22 +336,19 @@
 
           var running = [];
           var unread = [];
-          var current = [];
           for (var i = 0; i < list.ids.length; i++) {
             var id = list.ids[i];
             if (pinsCollapsed !== true && pinnedIds[id] === true) continue;
             var row = rowOf(id);
             if (row === null) continue;
             var state = statuses && typeof statuses.get === "function" ? statuses.get(id) : undefined;
-            if (state && state.running === true) running.push(row);
+            if (row.running === true) running.push(row);
             else if (state && state.completionUnread === true) unread.push(row);
-            else if (id === currentId) current.push(row);
           }
           var statusGroups = [];
           var buckets = [
             { key: "group.running", rows: running },
             { key: "group.unread", rows: unread },
-            { key: "group.current", rows: current },
           ];
           for (var g = 0; g < buckets.length; g++) {
             if (buckets[g].rows.length === 0) continue;
@@ -629,6 +682,15 @@
               onClick: () => { props.openSession(row.id); },
             }, title),
             row.where === "" ? null : h("span", { className: "dshps-where" }, row.where),
+            props.menu === true ? h(RowActions, {
+              id: row.id,
+              t: props.t,
+              pinned: props.onUnpin !== undefined,
+              onRename: props.onRename === undefined ? undefined : () => { props.onRename(row.id, row.title); },
+              onCopyId: props.onCopyId === undefined ? undefined : () => { props.onCopyId(row.id); },
+              onFork: props.onFork === undefined ? undefined : () => { props.onFork(row.id); },
+              onUnpin: props.onUnpin,
+            }) : null,
             props.onUnpin === undefined ? null : h("button", {
               type: "button",
               className: "dshps-action",
@@ -636,6 +698,138 @@
               "aria-label": props.t("action.unpin"),
               onClick: (event) => { event.stopPropagation(); props.onUnpin(); },
             }, "×"),
+          );
+        }
+
+        function RowActions(props) {
+          var posPair = react.useState(null);
+          var pos = posPair[0];
+          var setPos = posPair[1];
+          var openPair = react.useState(false);
+          var open = openPair[0];
+          var setOpen = openPair[1];
+          react.useEffect(() => {
+            if (!open) return undefined;
+            var onDown = (event) => {
+              var target = event.target;
+              if (target instanceof Element && target.closest(".dshps-menu") !== null) return;
+              setOpen(false);
+            };
+            var onKey = (event) => {
+              if (event.key === "Escape") setOpen(false);
+            };
+            document.addEventListener("pointerdown", onDown, true);
+            document.addEventListener("keydown", onKey);
+            window.addEventListener("scroll", () => { setOpen(false); }, true);
+            return () => {
+              document.removeEventListener("pointerdown", onDown, true);
+              document.removeEventListener("keydown", onKey);
+            };
+          }, [open]);
+          var run = (id) => {
+            setOpen(false);
+            if (id === "rename" && typeof props.onRename === "function") props.onRename();
+            else if (id === "copy" && typeof props.onCopyId === "function") props.onCopyId();
+            else if (id === "fork" && typeof props.onFork === "function") props.onFork();
+            else if (id === "unpin" && typeof props.onUnpin === "function") props.onUnpin();
+          };
+          var items = [
+            { id: "rename", label: props.t("menu.rename") },
+            { id: "fork", label: props.t("menu.fork") },
+            { id: "copy", label: props.t("menu.copyId"), separatorBefore: true },
+            props.pinned ? { id: "unpin", label: props.t("menu.unpinGlobal"), separatorBefore: true } : null,
+          ].filter(Boolean);
+          var menu = open && pos !== null ? reactDom.createPortal(
+            h("div", {
+              className: "dshps-menu",
+              role: "menu",
+              style: {
+                left: Math.max(8, Math.min(pos.left - 184, window.innerWidth - 192)) + "px",
+                top: Math.min(pos.top, window.innerHeight - 8 - items.length * 32) + "px",
+              },
+            }, items.map(item => h("button", {
+              key: item.id,
+              type: "button",
+              role: "menuitem",
+              className: "dshps-menuItem" + (item.separatorBefore ? " dshps-menuItemSep" : ""),
+              onClick: () => { run(item.id); },
+            }, item.label))),
+            document.body,
+          ) : null;
+          return h(react.Fragment, null,
+            h("button", {
+              type: "button",
+              className: "dshps-action dshps-menuButton",
+              title: props.t("menu.more"),
+              "aria-label": props.t("menu.more"),
+              "aria-haspopup": "menu",
+              onClick: (event) => {
+                event.stopPropagation();
+                var rect = event.currentTarget.getBoundingClientRect();
+                setPos({ left: rect.right, top: rect.bottom + 4 });
+                setOpen(true);
+              },
+            }, "⋯"),
+            menu,
+          );
+        }
+
+        function RenameDialog(props) {
+          var draftPair = react.useState(props.title || "");
+          var draft = draftPair[0];
+          var setDraft = draftPair[1];
+          var busyPair = react.useState(false);
+          var busy = busyPair[0];
+          var setBusy = busyPair[1];
+          var errorPair = react.useState("");
+          var error = errorPair[0];
+          var setError = errorPair[1];
+          var submit = () => {
+            var next = draft.trim();
+            if (next === "" || busy) return;
+            setBusy(true);
+            setError("");
+            Promise.resolve(props.onSubmit(next)).then(
+              () => { setBusy(false); props.onClose(); },
+              (reason) => {
+                setBusy(false);
+                setError(reason instanceof Error ? reason.message : String(reason));
+              },
+            );
+          };
+          return reactDom.createPortal(
+            h("div", { className: "dshps-backdrop", onClick: () => { if (!busy) props.onClose(); } },
+              h("div", { className: "dshps-dialog", onClick: (event) => { event.stopPropagation(); } },
+                h("div", { className: "dshps-dialogTitle" }, props.t("rename.title")),
+                h("input", {
+                  className: "dshps-dialogInput",
+                  value: draft,
+                  autoFocus: true,
+                  disabled: busy,
+                  onChange: (event) => { setDraft(event.target.value); },
+                  onKeyDown: (event) => {
+                    if (event.key === "Enter") submit();
+                    else if (event.key === "Escape") props.onClose();
+                  },
+                }),
+                error === "" ? null : h("div", { className: "dshps-dialogError" }, error),
+                h("div", { className: "dshps-dialogActions" },
+                  h("button", {
+                    type: "button",
+                    className: "dshps-dialogButton",
+                    disabled: busy,
+                    onClick: () => { props.onClose(); },
+                  }, props.t("rename.cancel")),
+                  h("button", {
+                    type: "button",
+                    className: "dshps-dialogButton dshps-dialogPrimary",
+                    disabled: busy || draft.trim() === "",
+                    onClick: submit,
+                  }, props.t("rename.save")),
+                ),
+              ),
+            ),
+            document.body,
           );
         }
 
@@ -651,7 +845,11 @@
               key: row.id,
               row: row,
               t: props.t,
+              menu: true,
               openSession: props.openSession,
+              onRename: props.onRename,
+              onCopyId: props.onCopyId,
+              onFork: props.onFork,
             })),
           );
         }
@@ -679,7 +877,11 @@
               key: row.id,
               row: row,
               t: props.t,
+              menu: true,
               openSession: props.openSession,
+              onRename: props.onRename,
+              onCopyId: props.onCopyId,
+              onFork: props.onFork,
               onUnpin: () => { props.unpinSession(row.id); },
             })),
           );
@@ -718,7 +920,11 @@
               key: row.id,
               row: row,
               t: props.t,
+              menu: true,
               openSession: props.openSession,
+              onRename: props.onRename,
+              onCopyId: props.onCopyId,
+              onFork: props.onFork,
             }))) : null,
           );
         }
@@ -735,6 +941,9 @@
               onToggleCollapsed: props.toggleSessionPinsCollapsed,
               t: props.t,
               openSession: props.openSession,
+              onRename: props.onRename,
+              onCopyId: props.onCopyId,
+              onFork: props.onFork,
               unpinSession: props.unpinSession,
             }),
             parts.statusGroups.map(group => h(StatusGroup, {
@@ -742,6 +951,9 @@
               group: group,
               t: props.t,
               openSession: props.openSession,
+              onRename: props.onRename,
+              onCopyId: props.onCopyId,
+              onFork: props.onFork,
             })),
             parts.workspacePins.length === 0 ? null : h("div", { className: "dshps-group" },
               h("div", { className: "dshps-groupTitle" }, h("span", null, props.t("group.workspacePins"))),
@@ -751,6 +963,9 @@
                 collapsed: props.collapsedWorkspaces.indexOf(workspace.key) >= 0,
                 t: props.t,
                 openSession: props.openSession,
+                onRename: props.onRename,
+                onCopyId: props.onCopyId,
+                onFork: props.onFork,
                 toggleOpen: props.toggleWorkspaceOpen,
                 unpinWorkspace: props.unpinWorkspace,
               })),
@@ -828,6 +1043,24 @@
           var pinnedWorkspaces = listOf(prefs && prefs.pinnedWorkspaces);
           useGroupHiding(host !== null, pinnedWorkspaces, workspaceItems);
 
+          var renamePair = react.useState(null);
+          var renameTarget = renamePair[0];
+          var setRenameTarget = renamePair[1];
+          var toastPair = react.useState("");
+          var toast = toastPair[0];
+          var setToast = toastPair[1];
+          react.useEffect(() => {
+            if (toast === "") return undefined;
+            var timer = window.setTimeout(() => { setToast(""); }, 1800);
+            return () => { window.clearTimeout(timer); };
+          }, [toast]);
+          var copyId = (id) => {
+            Promise.resolve(navigator.clipboard.writeText(id)).then(
+              () => { setToast(props.t("toast.copied")); },
+              () => { setToast(props.t("toast.copyFailed")); },
+            );
+          };
+
           // Pins outlive the Sessions they name. A pin stays while its Session is
           // merely absent from one snapshot (another workspace, an archive, a
           // search) and is dropped only after the ready snapshot has missed it for
@@ -871,10 +1104,25 @@
               toggleSessionPinsCollapsed: () => { props.actions.toggleSessionPinsCollapsed(); },
               t: props.t,
               openSession: props.openSession,
+              onRename: (id, title) => { setRenameTarget({ id: id, title: title }); },
+              onCopyId: copyId,
+              onFork: (id) => { props.forkSession(id); },
               unpinSession: (sessionId) => { props.actions.toggleSession(sessionId); },
               unpinWorkspace: (key) => { props.actions.toggleWorkspace(key); },
               toggleWorkspaceOpen: (key) => { props.actions.toggleWorkspaceOpen(key); },
             }), host, "section"));
+          }
+          if (renameTarget !== null) {
+            nodes.push(reactDom.createPortal(h(RenameDialog, {
+              key: "rename",
+              title: renameTarget.title,
+              t: props.t,
+              onSubmit: (next) => props.renameSession(renameTarget.id, next),
+              onClose: () => { setRenameTarget(null); },
+            }), document.body, "rename"));
+          }
+          if (toast !== "") {
+            nodes.push(reactDom.createPortal(h("div", { key: "toast", className: "dshps-toast" }, toast), document.body, "toast"));
           }
           if (menuTarget !== null) {
             nodes.push(reactDom.createPortal(h(WorkspacePinMenuItem, {
@@ -956,6 +1204,30 @@
                   return;
                 }
                 service.openSession(sessionId);
+              },
+              forkSession: (sessionId) => {
+                var service = ctx.get("uiWorkspace");
+                if (service === undefined || typeof service.forkSession !== "function") {
+                  console.warn("[dsh-pinned-sessions] uiWorkspace.forkSession is unavailable");
+                  return;
+                }
+                Promise.resolve(service.forkSession(sessionId)).catch((reason) => {
+                  console.warn("[dsh-pinned-sessions] fork failed:", reason);
+                });
+              },
+              renameSession: async (sessionId, title) => {
+                var sessions = ctx.get("sessions");
+                if (sessions === undefined || typeof sessions.using !== "function") {
+                  throw new Error("the sessions service is unavailable");
+                }
+                var result = await sessions.using(
+                  sessionId,
+                  { source: "workspaceOperation" },
+                  (reference) => reference.binding.session.rename(title),
+                );
+                if (result !== undefined && result.ok === false) {
+                  throw new Error(result.error && result.error.message ? result.error.message : "rename failed");
+                }
               },
             }),
           }, PinnedOverlay));
