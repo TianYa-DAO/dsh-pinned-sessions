@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.1] - 2027-01-02
+
+1. README refresh (English and Chinese): benefit-first overview, badges, feature highlights and compatibility summary. No behavior changes.
+
 ## [0.3.0] - 2027-01-01
 
 1. Works with DSH `0.4.0-rc.2`. The workspace "Pin globally / Unpin globally" action is now registered natively through the client `contextMenus` service on the 0.3 and 0.4 lines; the DOM-popup injection stays as the fallback for older builds without that service.
