@@ -67,10 +67,24 @@ assert.strictEqual(moduleExports.inject.join(','), 'slots,locale')
 // ---- apply() wiring -------------------------------------------------------
 const registrations = []
 let localeDicts = null
+let workspaceMenuContribution = null
 const SLOTS = ['shell.overlay', 'sidebar.workspaces.session.menu.item', 'settings.general.item']
 const ctx = {
   effect: (factory) => { factory(); return () => {} },
-  locale: { register: (ns, dicts) => { assert.strictEqual(ns, 'pinned-sessions'); localeDicts = dicts; return () => {} } },
+  inject: (deps, callback) => {
+    assert.strictEqual(deps.join(','), 'contextMenus')
+    callback({
+      contextMenus: {
+        register: (contribution) => { workspaceMenuContribution = contribution; return () => {} },
+      },
+      effect: (factory) => { factory(); return () => {} },
+    })
+    return {}
+  },
+  locale: {
+    register: (ns, dicts) => { assert.strictEqual(ns, 'pinned-sessions'); localeDicts = dicts; return () => {} },
+    bind: (ns) => (key) => ns + ':' + key,
+  },
   slots: {
     inject: (name, callback) => {
       assert.ok(SLOTS.includes(name), 'unexpected slot ' + name)
@@ -95,9 +109,24 @@ assert.strictEqual(sessionMenu.options.order, 450, 'the menu row sits after the 
 assert.strictEqual(sessionMenu.options.locale, 'pinned-sessions')
 assert.strictEqual(typeof overlay.options.inject, 'function', 'overlay needs the openSession face')
 const faces = overlay.options.inject()
-assert.strictEqual(Object.keys(faces).join(','), 'openSession,forkSession,renameSession')
+assert.strictEqual(Object.keys(faces).join(','), 'openSession,forkSession,renameSession,hasNativeWorkspaceMenu,reportMenuState')
 assert.strictEqual(typeof faces.renameSession, 'function', 'the row menu renames through the sessions service')
 assert.strictEqual(typeof faces.forkSession, 'function', 'the row menu forks through uiWorkspace')
+assert.strictEqual(typeof faces.hasNativeWorkspaceMenu, 'function')
+assert.ok(workspaceMenuContribution, 'the workspace menu contribution is registered through contextMenus')
+assert.strictEqual(workspaceMenuContribution.id, 'pinned-sessions.workspacePin')
+assert.strictEqual(workspaceMenuContribution.target, 'workspace')
+assert.strictEqual(workspaceMenuContribution.order, 200)
+assert.strictEqual(workspaceMenuContribution.resolve({ workspaceId: 'ws-x' })[0].label, 'pinned-sessions:menu.pinGlobal', 'unpinned first')
+const toggledWorkspaces = []
+faces.reportMenuState({ pinnedWorkspaces: ['ws-x'] }, { toggleWorkspace: (key) => { toggledWorkspaces.push(key) } })
+const pinnedAction = workspaceMenuContribution.resolve({ workspaceId: 'ws-x' })[0]
+assert.strictEqual(pinnedAction.label, 'pinned-sessions:menu.unpinGlobal', 'pinned shows unpin')
+assert.strictEqual(pinnedAction.separatorBefore, true)
+pinnedAction.run()
+assert.strictEqual(toggledWorkspaces.join(','), 'ws-x', 'native menu row toggles the workspace pin')
+faces.reportMenuState({}, {})
+assert.strictEqual(workspaceMenuContribution.resolve(null).length, 0)
 assert.ok(localeDicts && localeDicts.zh && localeDicts.en, 'dictionaries not registered')
 const handles = new Set([overlay.options.store, sessionMenu.options.store, settings.options.store])
 assert.strictEqual(handles.size, 1, 'all three rows must share one store handle')
@@ -131,6 +160,7 @@ assert.ok(SELECTORS.scrollerToken.test('_9lTDKa_list'), 'the scroller class toke
 assert.ok(!SELECTORS.scrollerToken.test('_9lTDKa_listArea'), 'the list area is not mistaken for the scroller')
 assert.ok(SELECTORS.railToken.test('_9lTDKa_root _9lTDKa_rail'), 'the rail class token matches a scoped `rail` class')
 assert.ok(!SELECTORS.railToken.test('_9lTDKa_root'), 'a normal root is not the rail')
+assert.strictEqual(SELECTORS.listAreaScrollerAttr, 'data-sidebar-list-area', '0.3+/0.4 marks the scrollable list area with this attribute')
 const eq = (actual, expected, message) => assert.strictEqual(actual.join('|'), expected.join('|'), message)
 
 const summary = (id, extra) => Object.assign({

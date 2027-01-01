@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2027-01-01
+
+1. Works with DSH `0.4.0-rc.2`. The workspace "Pin globally / Unpin globally" action is now registered natively through the client `contextMenus` service on the 0.3 and 0.4 lines; the DOM-popup injection stays as the fallback for older builds without that service.
+2. The pinned section is placed at the top of the list area itself on the 0.3 and 0.4 lines, where `listArea` (`data-sidebar-list-area`) is the scroll container; older builds keep the inner `list` container.
+3. `engines.dsh` widened to `>=0.2.0-rc.2 <0.5.0-0`, covering every line the plugin adapts to: 0.2.x, 0.3.x and 0.4.x.
+4. Relicensed from MIT to **MITNC-1.0** (MIT + No Claude License), copyright TianYa-DAO. Source-available, not OSI-approved open source; see the LICENSE file and the canonical text at https://github.com/the-shop/mitnc/blob/v1.0/LICENSE.
+5. Verified on `dsh web` 0.4.0-rc.2: session and workspace menu entries, pinning, folding, unpinning, the row "..." menu, copy-ID toast and the rename dialog.
+
 ## [0.2.2] - 2026-12-11
 
 1. Every row in the pinned section carries a "..." button whose menu offers Rename, Fork session, Copy session ID, and Unpin globally. Rename writes through the sessions service, so it is the same change the shipped rename makes.

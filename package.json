@@ -1,8 +1,8 @@
 {
   "name": "dsh-pinned-sessions",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Keeps running, finished-but-unopened and currently open sessions at the top of the DSH Web sidebar workspace list.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "main": "./index.js",
   "repository": {
@@ -17,7 +17,7 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.3.0"
+    "dsh": ">=0.2.0-rc.2 <0.5.0-0"
   },
   "keywords": [
     "dsh",

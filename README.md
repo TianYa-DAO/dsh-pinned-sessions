@@ -43,11 +43,11 @@ The section renders only while sessions are grouped by workspace (the "By worksp
 ## Pinning and unpinning
 
 1. A Session's "..." menu carries **Pin globally / Unpin globally** as a real entry in the shipped `sidebar.workspaces.session.menu.item` slot, alongside the shipped pin, rename, fork and archive rows.
-2. A workspace's "..." menu carries the same action. DSH declares no slot for that menu, so the row is portaled into the shipped popup, located from the open row's `data-row-key="workspace:<key>"`.
+2. A workspace's "..." menu carries the same action. On DSH builds that ship the client context-menu service (`contextMenus`, the 0.3 and 0.4 lines), the row is registered natively for the workspace target, so it is a real menu action with the same ordering and keyboard behavior as the built-in rows. On older builds without that service, the row falls back to being portaled into the shipped popup, located from the open row's `data-row-key="workspace:<key>"`.
 3. A pinned session row and a pinned workspace header both carry an unpin control that appears on hover — the workspace one matters because its ordinary row is hidden while it is pinned.
 4. Every row in the pinned section also carries a "..." button that opens the same actions a Session row offers: **Rename**, **Fork session**, **Copy session ID**, and — for an explicitly pinned session — **Unpin globally**. Rename opens a small dialog and writes through the sessions service, so the change is the same one the shipped rename produces.
 
-The section is inserted at the top of the list's own scroll container, so a long pinned section scrolls together with the workspace groups rather than clipping its own overflow.
+The section is inserted at the top of the list's own scroll container, so a long pinned section scrolls together with the workspace groups rather than clipping its own overflow. On DSH 0.4 (and the 0.3 line) that container is the list area itself (`data-sidebar-list-area`); on older builds it is the inner scrolling `list` element.
 
 ## Settings
 
@@ -64,17 +64,17 @@ dsh plugin add dsh-pinned-sessions
 From a release tarball:
 
 ```sh
-dsh plugin add https://github.com/TianYa-DAO/dsh-pinned-sessions/releases/latest/download/dsh-pinned-sessions-0.2.2.tgz
+dsh plugin add https://github.com/TianYa-DAO/dsh-pinned-sessions/releases/latest/download/dsh-pinned-sessions-0.3.0.tgz
 ```
 
-In the desktop application, install it from the Plugins page instead. The package declares `dsh.bundle`, so the profile mounts its `cordis.patch.yml` row and the client registry serves `./client.js`. It also declares `engines.dsh` (`>=0.2.0-rc.2 <0.3.0`), so the market shows the host requirement and refuses a version it cannot run.
+In the desktop application, install it from the Plugins page instead. The package declares `dsh.bundle`, so the profile mounts its `cordis.patch.yml` row and the client registry serves `./client.js`. It also declares `engines.dsh` (`>=0.2.0-rc.2 <0.5.0-0`), so the market shows the host requirement and refuses a version it cannot run. The range covers every line the plugin adapts to: 0.2.x, 0.3.x and 0.4.x.
 
 ## How it works
 
 1. It is a client-only plugin: `client.js` loads through the dynamic client module protocol (`window.__ModuleLoader__.load`). Its overlay row registers into the additive `shell.overlay` seat, and that row owns the two portals described below.
-2. The sidebar's workspace region (`sidebar.workspaces`) is a single slot with no insertion hole of its own, so the plugin neither replaces nor re-implements the shipped browser. It creates one host element and inserts it at the top of the region's own scrolling list (the element carrying the browser's `list` class, which is the `overflow-y: auto` container), inside `div[data-slot="sidebar.workspaces"]`. The host is removed when the plugin unloads.
+2. The sidebar's workspace region (`sidebar.workspaces`) is a single slot with no insertion hole of its own, so the plugin neither replaces nor re-implements the shipped browser. It creates one host element and inserts it at the top of the region's own scrolling list, inside `div[data-slot="sidebar.workspaces"]`. On the 0.4 and 0.3 lines that is the list area itself (`data-sidebar-list-area`); on older builds it is the inner `list` class element. The host is removed when the plugin unloads.
 3. Placement and mode detection read stable DOM facts: the `listArea` class locates the list area, the `projectRow` and `searchResultRow` row classes distinguish workspace grouping from the flat list and from search, and the `rail` class on the browser root marks the collapsed sidebar. A `MutationObserver` follows structural changes and a 1.5s reconciler covers the region being replaced wholesale.
-4. The workspace menu row is portaled into the open menu's popup; the popup is a React portal into `document.body`, and the row it belongs to is found by `data-row-key` plus the open-state class.
+4. The workspace action prefers the official `contextMenus` service when the host provides one; only when it is absent does the plugin portal a row into the open menu's popup, located by `data-row-key` plus the open-state class.
 5. Data comes from the client's root standard hooks (`useSessions`, `useSessionStatus`, `useWorkspaces`); opening a session goes through `ctx.get("uiWorkspace").openSession(id)`.
 6. Styling uses its own `dshps-*` classes and only `--dsw-alias-*` theme tokens, so it follows the active theme and skins. The client half requires only platform modules (`react`, `react-dom`, `@deepseek-ai/dsh-client-store`, `@deepseek-ai/dsh-client-ui-primitives`), so the package has no install-time npm dependencies.
 
@@ -89,10 +89,10 @@ Loads `client.js` through a stubbed dynamic-module protocol and checks the facto
 ## Known limitations
 
 1. Placement depends on the shipped client's DOM and class names (`listArea`, `projectRow`, `searchResultRow`, `rail`, `list`). A sidebar refactor in DSH requires updating the selectors in `client.js`.
-2. The workspace "..." menu row is injected because DSH declares no slot for it; a change to that popup's structure requires updating the lookup in `client.js`.
+2. On hosts without the `contextMenus` service the workspace "..." row falls back to DOM injection, which depends on the popup's structure; a change there requires updating the lookup in `client.js`.
 3. Client API renames can break registration; the plugin warns instead of failing silently when `uiWorkspace` is unavailable, but a renamed hook or service still needs a code update.
-4. Tested against DSH `0.2.2-rc.5`; `engines.dsh` keeps the range honest about that.
+4. Tested against DSH `0.4.0-rc.2`; earlier releases were verified on the 0.2.x line. `engines.dsh` keeps the range honest about that.
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) — the MIT + No Claude License. It grants MIT-style rights to everyone except Anthropic, PBC and its affiliates, and is source-available rather than OSI-approved open source. The canonical text lives at [the-shop/mitnc](https://github.com/the-shop/mitnc/blob/v1.0/LICENSE); the copy here only replaces the copyright holder.

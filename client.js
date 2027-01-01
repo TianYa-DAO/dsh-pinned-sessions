@@ -75,6 +75,7 @@
           projectRow: '[class*="projectRow"]',
           searchResultRow: '[class*="searchResultRow"]',
           menuitem: '[role="menuitem"]',
+          listAreaScrollerAttr: "data-sidebar-list-area",
           listAreaToken: "listArea",
           scrollerToken: /(^|_)list$/,
           railToken: /(?:^|\s)[^\s]*rail(?:\s|$)/,
@@ -460,7 +461,12 @@
               regionNode = document.querySelector(SELECTORS.region);
               rootNode = regionNode === null ? null : regionNode.firstElementChild;
               listAreaNode = rootNode === null ? null : listAreaOf(rootNode);
-              scrollerNode = listAreaNode === null ? null : scrollerOf(listAreaNode);
+              scrollerNode = null;
+              if (listAreaNode !== null) {
+                scrollerNode = listAreaNode.hasAttribute(SELECTORS.listAreaScrollerAttr)
+                  ? listAreaNode
+                  : scrollerOf(listAreaNode);
+              }
               return regionNode !== null && rootNode !== null && listAreaNode !== null && scrollerNode !== null;
             };
 
@@ -1031,10 +1037,14 @@
           var enabled = props.useStore(state => state.enabled) === true;
           var prefs = props.useStore(state => state);
           var host = useAnchorHost(enabled);
-          var menuTarget = useWorkspaceMenuAnchor(enabled);
+          var nativeMenu = typeof props.hasNativeWorkspaceMenu === "function" && props.hasNativeWorkspaceMenu() === true;
+          var menuTarget = useWorkspaceMenuAnchor(enabled && !nativeMenu);
           var list = props.useSessions(state => state);
           var statuses = props.useSessionStatus(state => state);
           var workspaceState = props.useWorkspaces(state => state);
+          react.useEffect(() => {
+            if (typeof props.reportMenuState === "function") props.reportMenuState(prefs, props.actions);
+          }, [prefs, props.actions]);
           var parts = react.useMemo(
             () => deriveSections(list, statuses, workspaceState, prefs),
             [list, statuses, workspaceState, prefs],
@@ -1190,6 +1200,34 @@
             "dsh-pinned-sessions: dictionaries",
           );
 
+          var latest = { prefs: null, actions: null };
+          ctx.inject(["contextMenus"], (inner) => {
+            var menus = inner.contextMenus;
+            if (menus === undefined || menus === null || typeof menus.register !== "function") return;
+            inner.effect(() => menus.register({
+              id: "pinned-sessions.workspacePin",
+              target: "workspace",
+              order: 200,
+              resolve: (target) => {
+                if (target === null || typeof target !== "object" || typeof target.workspaceId !== "string") return [];
+                var pinnedList = listOf(latest.prefs && latest.prefs.pinnedWorkspaces);
+                var pinned = pinnedList.indexOf(target.workspaceId) >= 0;
+                var t = ctx.locale.bind(NS);
+                return [{
+                  id: "pinned-sessions.toggleWorkspacePin",
+                  label: t(pinned ? "menu.unpinGlobal" : "menu.pinGlobal"),
+                  separatorBefore: true,
+                  run: () => {
+                    var actions = latest.actions;
+                    if (actions !== null && actions !== undefined && typeof actions.toggleWorkspace === "function") {
+                      actions.toggleWorkspace(target.workspaceId);
+                    }
+                  },
+                }];
+              },
+            }), "dsh-pinned-sessions: workspace menu action");
+          });
+
           ctx.slots.inject("shell.overlay", () => ctx.slots.register({
             name: "shell.overlay",
             id: "pinned-sessions",
@@ -1228,6 +1266,11 @@
                 if (result !== undefined && result.ok === false) {
                   throw new Error(result.error && result.error.message ? result.error.message : "rename failed");
                 }
+              },
+              hasNativeWorkspaceMenu: () => ctx.get("contextMenus") !== undefined,
+              reportMenuState: (snapshot, actions) => {
+                latest.prefs = snapshot;
+                latest.actions = actions;
               },
             }),
           }, PinnedOverlay));
